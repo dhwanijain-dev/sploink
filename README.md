@@ -224,6 +224,10 @@ These are heuristic defaults chosen to balance sensitivity vs false positives in
 
 ## Architecture overview
 
+
+
+![Alt text](frontend/public/architecture.png)
+
 1. Clients/simulator send events to `POST /events`
 2. API enqueues event to bounded async queue
 3. Worker tasks consume queue and store events per session
