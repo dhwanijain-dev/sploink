@@ -14,13 +14,24 @@ WORKER_COUNT = 4
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-     
+    app.state.event_queue = asyncio.Queue(maxsize=QUEUE_MAXSIZE)
+    app.state.ingest_stats = {
+        "enqueued": 0,
+        "processed": 0,
+        "duplicates": 0,
+        "dropped": 0,
+    }
+    app.state.workers = [
+        asyncio.create_task(_event_worker(app, worker_id))
+        for worker_id in range(WORKER_COUNT)
+    ]
+
     try:
         yield
     finally:
-        for worker in app.state.workers:
+        for worker in getattr(app.state, "workers", []):
             worker.cancel()
-        await asyncio.gather(*app.state.workers, return_exceptions=True)
+        await asyncio.gather(*getattr(app.state, "workers", []), return_exceptions=True)
 
 
 app = FastAPI(lifespan=lifespan)
