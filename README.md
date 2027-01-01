@@ -1,4 +1,4 @@
-# Sploink Assessment Task
+# AI Agent behaviour monitoring development workflows
 
 A local monitoring system for AI agent behavior in development workflows.
 
